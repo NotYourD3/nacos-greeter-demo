@@ -175,6 +175,17 @@ async fn main {
       }
     log("registered " + instance.to_string() + " -> " + registered.to_string())
 
+    // SDK 在「下一次命名操作前」重放注册/订阅（避免后台线程自作主张改服务端
+    // 状态）。这个服务注册完就不再调用命名 API，所以定时触发一次 replay：
+    // Nacos 重启后连接重建，下次 tick 就把实例重新注册回去。
+    let naming = client.naming()
+    let _replay = group.spawn(() => {
+      while true {
+        @async.sleep(3000)
+        ignore(naming.replay_all() catch { _ => () })
+      }
+    })
+
     // --- 4. HTTP 服务 ---
     let addr = @socket.Addr::parse("127.0.0.1:8081")
     let _server_task = group.spawn(() => {
