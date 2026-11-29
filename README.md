@@ -30,14 +30,21 @@ moon run cmd/client              # 终端 2：通过 Nacos 发现并调用它
 curl "http://127.0.0.1:8081/greet?name=MoonBit"   # 终端 3：不走 SDK，直接请求
 ```
 
-server 启动时会自动发布配置 `greeter/config.json`（内容
+server 启动时会自动发布配置 `greeter-config.json`（内容
 `{ "greeting": "Hello" }`），并把自己注册成 `greeter` 服务的实例。
 
 ## 值得试的三件事
 
-**改配置，不重启。** 在 Nacos 控制台把 `greeter/config.json` 的
-`greeting` 改成别的词（比如 `"你好"`），下一个请求立刻生效 —— server
-进程没有重启，靠的是 SDK 的配置订阅推送。
+**改配置，不重启。** 用另一个进程通过 SDK 改配置：
+
+```bash
+moon run cmd/publish -- 你好
+curl "http://127.0.0.1:8081/greet?name=MoonBit"   # 你好, MoonBit!
+```
+
+也可以在 Nacos 控制台改 `greeter-config.json` 的 `greeting`。server 进程没有
+重启，靠的是 SDK 的配置订阅推送。（dataId 不能带 `/`，所以用的是
+`greeter-config.json`。）
 
 **改权重，调用跟着变。** 在控制台把 server 实例的 `weight` 改成 `0`，
 client 的 `select_one` 立刻选不到它（`weight > 0` 是路由的硬条件）；

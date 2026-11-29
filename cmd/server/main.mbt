@@ -5,7 +5,7 @@
 //
 // 启动后它做三件事：
 //
-//   1. **配置热重载**：greeting 模板存在 Nacos 配置中心（`greeter/config.json`），
+//   1. **配置热重载**：greeting 模板存在 Nacos 配置中心（`greeter-config.json`），
 //      首次启动时发布默认值。之后在 Nacos 控制台改这条配置，服务**不重启**，
 //      下一个请求就用新模板 —— 靠的是 `config.subscribe` + `next_change` 的推送。
 //   2. **服务注册**：把自己注册成 `greeter` 服务的实例，别的进程（本 demo 的
@@ -103,7 +103,7 @@ async fn watch_config(
 fn query_param(path : String, key : String) -> String? {
   match path.rev_find("?") {
     Some(q) => {
-      let query : StringView = path[(q + 1):]
+      let query : StringView = path[q + 1:]
       for pair in query.split("&") {
         let parts = pair.split("=").collect()
         if parts.length() == 2 && parts[0].to_owned() == key {
@@ -120,12 +120,13 @@ fn query_param(path : String, key : String) -> String? {
 async fn main {
   @async.with_task_group(group => {
     let client = @moon-nacos-client.NacosClient::connect(
-        group,
-        server_addr="127.0.0.1:8848",
-      )
-      catch { err => abort("connect failed: " + err.to_string()) }
+      group,
+      server_addr="127.0.0.1:8848",
+    ) catch {
+      err => abort("connect failed: " + err.to_string())
+    }
     let config = client.config()
-    let key = @moon-nacos-client.ConfigKey::new("greeter/config.json")
+    let key = @moon-nacos-client.ConfigKey::new("greeter-config.json")
 
     // --- 1. 配置：读现有的；没有就发布一个默认的 ---
     let mut template = "Hello"
@@ -166,14 +167,13 @@ async fn main {
     // --- 3. 注册为 greeter 服务的实例 ---
     let service = @moon-nacos-client.ServiceKey::new("greeter")
     let instance = @moon-nacos-client.Instance::new("127.0.0.1", 8081)
-    let registered = client.naming().register_instance(service, instance)
-      catch { err => {
+    let registered = client.naming().register_instance(service, instance) catch {
+        err => {
           log("register failed: " + err.to_string())
           false
-        } }
-    log(
-      "registered " + instance.to_string() + " -> " + registered.to_string(),
-    )
+        }
+      }
+    log("registered " + instance.to_string() + " -> " + registered.to_string())
 
     // --- 4. HTTP 服务 ---
     let addr = @socket.Addr::parse("127.0.0.1:8081")
@@ -196,6 +196,6 @@ async fn main {
       })
     })
     log("serving on http://127.0.0.1:8081/greet?name=MoonBit")
-    log("change greeter/config.json in the Nacos console — no restart needed")
+    log("change greeter-config.json in the Nacos console — no restart needed")
   })
 }

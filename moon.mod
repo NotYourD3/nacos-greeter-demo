@@ -8,11 +8,7 @@ repository = "https://github.com/NotYourD3/nacos-greeter-demo"
 
 license = "Apache-2.0"
 
-keywords = [
-  "nacos",
-  "example",
-  "microservices",
-]
+keywords = [ "nacos", "example", "microservices" ]
 
 preferred_target = "native"
 

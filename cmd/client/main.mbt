@@ -31,7 +31,7 @@ fn render(instances : Array[@moon-nacos-client.Instance]) -> String {
 /// 失败时返回 None —— 换个实例重试由调用方决定，这里不重试。
 async fn call_greeter(
   instance : @moon-nacos-client.Instance,
-) -> (Int32, String)? raise {
+) -> (Int32, String)? {
   let http = @http.Client::Client(
     "http://" + instance.ip + ":" + instance.port.to_string(),
   )
@@ -41,11 +41,10 @@ async fn call_greeter(
 }
 
 ///|
+
 ///|
 /// 后台监听：实例上下线时打印推送。
-async fn watch_instances(
-  naming : @moon-nacos-client.NamingClient,
-) -> Unit {
+async fn watch_instances(naming : @moon-nacos-client.NamingClient) -> Unit {
   while true {
     let change = naming.next_instance_change(60000) catch { _ => None }
     match change {
@@ -66,10 +65,11 @@ async fn watch_instances(
 async fn main {
   @async.with_task_group(group => {
     let client = @moon-nacos-client.NacosClient::connect(
-        group,
-        server_addr="127.0.0.1:8848",
-      )
-      catch { err => abort("connect failed: " + err.to_string()) }
+      group,
+      server_addr="127.0.0.1:8848",
+    ) catch {
+      err => abort("connect failed: " + err.to_string())
+    }
     let naming = client.naming()
     let service = @moon-nacos-client.ServiceKey::new("greeter")
 
@@ -86,7 +86,8 @@ async fn main {
       let picked = naming.select_one(service) catch { _ => None }
       match picked {
         Some(instance) => {
-          let result = call_greeter(instance) catch { err => {
+          let result = call_greeter(instance) catch {
+            err => {
               log(
                 "call to " +
                 instance.to_string() +
@@ -94,7 +95,8 @@ async fn main {
                 err.to_string(),
               )
               None
-            } }
+            }
+          }
           match result {
             Some((code, body)) =>
               log(

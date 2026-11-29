@@ -1,0 +1,12 @@
+supported_targets = "native"
+
+// The client half of the demo: discovers the greeter service through Nacos and
+// calls it over HTTP, picking an instance by weight each round.
+
+import {
+  "NotYourD3/moon-nacos-client",
+  "moonbitlang/async",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
