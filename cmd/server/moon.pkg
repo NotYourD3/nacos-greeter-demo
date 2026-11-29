@@ -1,0 +1,14 @@
+supported_targets = "native"
+
+// The server half of the demo. Talks to Nacos through the SDK pulled from the
+// mooncakes.io registry, serves HTTP through moonbitlang/async.
+
+import {
+  "NotYourD3/moon-nacos-client",
+  "moonbitlang/async",
+  "moonbitlang/async/http",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
