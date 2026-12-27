@@ -15,6 +15,6 @@ preferred_target = "native"
 description = "A greeter microservice built on moon-nacos-client: config hot-reload, service registration and discovery."
 
 import {
-  "NotYourD3/moon-nacos-client@0.1.2",
+  "NotYourD3/moon-nacos-client@0.1.3",
   "moonbitlang/async@0.22.5",
 }
